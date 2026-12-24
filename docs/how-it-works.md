@@ -1,6 +1,8 @@
 # 運作方式：一個 session 從開場到收尾
 
-裝好之後，你的專案會多出這些東西：
+用建議的 plugin 裝法，你的專案只會多出 `CLAUDE.md`、`session_log.md`、`TODO.md`、`.claude/rules/dispatch-and-verify.md` 和 `.claude/settings.json` 裡的設定。skill、agent 和 hook 留在 plugin 裡，不會出現在專案資料夾。
+
+用備用的 `install.py` 裝法，全部檔案都會複製進專案：
 
 ```
 你的專案/
@@ -17,6 +19,8 @@
 ```
 
 ## 一個 session 照什麼順序發生
+
+「在哪裡」一欄寫的是 `install.py` 裝法的位置。plugin 裝法的 skill、agent、hook 名稱相同，檔案在 plugin 裡。
 
 「機制」是 hook 自動做或自動擋，忘了也會發生；「自律」是寫在規則裡，靠 Claude 照做，不一定每次都做到。
 
@@ -103,6 +107,8 @@ plugin 裝好就生效的只有 hook、skill 和 agent。規則檔、CLAUDE.md�
 </figure>
 
 ## 改成自己的版本
+
+plugin 裝法只能改專案裡的規則檔和 `CLAUDE.md`；要改 skill、agent 或 hook，改用 `install.py` 裝法。下面的路徑都是 `install.py` 裝法的。
 
 - 規則寫在 `.claude/rules/dispatch-and-verify.md`，派工模板在 `.claude/skills/dispatch-template/SKILL.md`，直接改就好。同一條規則只寫在一個地方，不然改了一邊，另一邊會過時。
 - 改之前先備份或 commit 一次，改壞了才還原得回來。
