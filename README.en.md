@@ -66,6 +66,10 @@ On computers managed by a company or school, an administrator can use `strictKno
 - Plugin: run `claude plugin marketplace update workflow-kit`, then `claude plugin update workflow-kit@workflow-kit`, and restart Claude Code. The hooks, skills, and verifier switch to the new version. The `.claude/rules/dispatch-and-verify.md` that setup copied into your project doesn't change; to update it, ask Claude to compare it with the new version and decide.
 - Fallback install: download the new version and run install.py again as below; it backs up before overwriting.
 
+### Uninstalling the plugin
+
+Run `claude plugin uninstall workflow-kit@workflow-kit --scope project` in your project folder. If you also installed the TODO side pane, run `claude plugin uninstall todo@workflow-kit --scope project`. The files setup created stay; delete the ones you don't want: `.claude/rules/dispatch-and-verify.md`, `CLAUDE.md` (if you already had one, remove only the sections setup added), `session_log.md`, `TODO.md`, the `session_log.md` line in `.gitignore`, and the rules setup added to `permissions.deny` in `.claude/settings.json`. The side pane's `todo.config.json` is in your Claude Code config folder.
+
 ## Fallback: install with install.py
 
 Use this when a work computer can't install plugins, or when you want every file inside your project to manage yourself. Open Claude Code or Codex in **your project folder** (type `claude` or `codex`) and paste in the whole block below. It checks your environment first, asks before installing anything missing, and waits for your OK at every step. Don't run this in a project that already has the plugin; install.py detects it and stops.
@@ -121,6 +125,8 @@ The commands below assume the project folder is `thesis-notes` in your home fold
 Before overwriting or modifying anything (including `.gitignore`), it backs up the old files to `.claude/backup/workflow-template-<timestamp>/`. Running it again doesn't add settings twice, so to update later, download the new version and run it again.
 
 ### Uninstalling
+
+Download the same version's ZIP again, then run this in the extracted folder:
 
 ```
 python install.py ~/thesis-notes --uninstall
@@ -296,7 +302,7 @@ All of these are in Traditional Chinese.
 | [mis-thesis-guide](https://wayhong0928.github.io/mis-thesis-guide/) | A knowledge base on research methods and thesis writing, for looking up concepts and criteria |
 | [One-hour quickstart](https://wayhong0928.github.io/mis-thesis-guide/pages/ai-quickstart.html) | Using only the ChatGPT, Claude, or Gemini web apps and wanting a thesis assistant set up within an hour (there's also a [Claude Code and Codex version](https://wayhong0928.github.io/mis-thesis-guide/pages/ai-quickstart-agent.html)) |
 | [thesis-notes-template](https://github.com/wayhong0928/thesis-notes-template) | Wanting to take literature notes in Obsidian with ready-made templates and filling rules |
-| [mis-thesis-skills](https://github.com/wayhong0928/mis-thesis-skills) | Using Claude Code or Codex and wanting the AI to check your topic and writing against fixed criteria |
+| [mis-thesis-skills](https://github.com/wayhong0928/mis-thesis-skills) | Using Claude Code or Codex and wanting the AI to help narrow a topic and check a research question |
 | [claude-workflow-template](https://github.com/wayhong0928/claude-workflow-template) | Using Claude Code on a thesis or research project and wanting a ready-made workflow setup: session handoff, dispatch templates, independent verification |
 
 ## License

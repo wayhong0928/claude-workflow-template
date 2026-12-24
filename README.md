@@ -64,6 +64,10 @@ Windows 上打 `python` 如果跳出 Microsoft Store，代表還沒裝 Python，
 - plugin：跑 `claude plugin marketplace update workflow-kit`，再跑 `claude plugin update workflow-kit@workflow-kit`，重開 Claude Code。hook、skill、verifier 會換成新版；setup 複製進專案的 `.claude/rules/dispatch-and-verify.md` 不會跟著換，想換就請 Claude 比對它和新版的差異再決定。
 - 備用裝法：下載新版，照下面的步驟再跑一次 install.py，它會先備份再覆蓋。
 
+### 移除 plugin
+
+在專案資料夾跑 `claude plugin uninstall workflow-kit@workflow-kit --scope project`。裝過 TODO 側欄的話，再跑 `claude plugin uninstall todo@workflow-kit --scope project`。setup 建的檔案會留著，不要的話自己刪：`.claude/rules/dispatch-and-verify.md`、`CLAUDE.md`（原本就有的話，只刪 setup 補進去的段落）、`session_log.md`、`TODO.md`、`.gitignore` 裡 `session_log.md` 那一行，還有 `.claude/settings.json` 的 `permissions.deny` 裡 setup 加的那幾條。側欄的 `todo.config.json` 在 Claude Code 的設定資料夾。
+
 ## 備用：用 install.py 裝
 
 公司電腦裝不了 plugin、或想把所有檔案都放在專案裡自己管，用這條。在**你的專案資料夾**開 Claude Code 或 Codex（打 `claude` 或 `codex`），把下面整段貼給它。它會先檢查環境、缺什麼先問你要不要裝，每一步都等你同意才做。已經用 plugin 裝過的專案不要再跑這條，install.py 偵測到會停下來。
@@ -119,6 +123,8 @@ Windows 上打 `python` 如果跳出 Microsoft Store，代表還沒裝 Python，
 覆蓋或修改前（包括 `.gitignore`），舊檔會先備份到 `.claude/backup/workflow-template-<時間>/`。重複執行不會重複加設定，所以之後要更新，下載新版再跑一次就好。
 
 ### 移除
+
+先重新下載同一版 ZIP，在解壓縮出來的資料夾跑：
 
 ```
 python install.py ~/碩論筆記 --uninstall
@@ -290,7 +296,7 @@ README.md、README.en.md    說明文件（繁體中文、英文）
 | [mis-thesis-guide](https://wayhong0928.github.io/mis-thesis-guide/) | 研究方法與論文寫作的知識庫，查觀念、查判準 |
 | [一小時上手](https://wayhong0928.github.io/mis-thesis-guide/pages/ai-quickstart.html) | 只用 ChatGPT、Claude、Gemini 網頁版，想在一小時內建好論文助手（另有 [Claude Code、Codex 版](https://wayhong0928.github.io/mis-thesis-guide/pages/ai-quickstart-agent.html)） |
 | [thesis-notes-template](https://github.com/wayhong0928/thesis-notes-template) | 想用 Obsidian 做文獻筆記，要現成的模板和填寫規則 |
-| [mis-thesis-skills](https://github.com/wayhong0928/mis-thesis-skills) | 用 Claude Code 或 Codex，想讓 AI 照固定判準檢查題目與寫作 |
+| [mis-thesis-skills](https://github.com/wayhong0928/mis-thesis-skills) | 用 Claude Code 或 Codex，想讓 AI 陪你收斂方向、檢查研究問題 |
 | [claude-workflow-template](https://github.com/wayhong0928/claude-workflow-template) | 用 Claude Code 做論文或研究專案，想要現成的工作流程設定：接續進度、派工模板、獨立驗收 |
 
 ## 授權
