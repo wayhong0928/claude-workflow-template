@@ -88,7 +88,12 @@ pre.prompt { background: var(--code-bg); padding: 12px 14px; border-radius: 6px;
 .note { color: var(--muted); font-size: 0.92rem; }
 ul, ol { padding-left: 1.3em; }
 li { margin-bottom: 6px; }
-figure.diagram { margin: 16px 0 24px; }
+.logshot-h { margin-bottom: 8px; color: var(--muted); font-size: 0.9rem; }
+.logshot pre { margin: 0; font-family: var(--mono); font-size: 0.86rem; line-height: 1.7; white-space: normal; }
+.logshot span { display: block; padding: 1px 12px; border-left: 3px solid transparent; color: var(--muted); overflow-wrap: anywhere; }
+.logshot .on { border-left-color: var(--dg-sig); color: var(--text); }
+.logshot .log-h { margin-top: 10px; font-weight: 600; }
+.logshot .log-h:first-child { margin-top: 0; }
 .diagram figcaption { color: var(--muted); }
 footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; }
 @media (max-width: 520px) {
@@ -125,9 +130,32 @@ header h1 { padding-right: 44px; }
   </div>
 </header>
 
-<figure class="fam fam-shot">
-  <a href="assets/img/session-start.png"><img src="assets/img/session-start.png" alt="左邊是論文資料夾裡的 session_log.md，記了三筆進度；右邊是 SessionStart hook 對這份檔案的實際輸出，最新一筆全文，前兩筆只留標題與下一步，Claude 開場就讀到" width="1200" height="821" loading="lazy"></a>
-  <figcaption>字太小的話，點圖看原尺寸。</figcaption>
+<figure class="diagram logshot">
+  <div class="logshot-h"><code>session_log.md</code>，論文資料夾裡的工作紀錄</div>
+  <pre><span class="on log-h">## 2026-10-23 | 第二章 2.3 節改寫、文獻矩陣補三篇</span>
+<span class="on">**做了什麼**：</span>
+<span class="on">- 2.3 節「知覺有用性」改寫成先講定義、再講三篇實證，每句引用都回 PDF 對過頁碼</span>
+<span class="on">- verifier 抓到一處：Chen2022 的樣本數寫成 312，原文是 321，已改</span>
+<span class="on">**決定了什麼**：</span>
+<span class="on">- 2.4 節先不寫，等老師週五回覆研究架構再動</span>
+<span class="on">**下一步**：</span>
+<span class="on">- 王小明：週五問老師要不要把「同儕影響」放進架構</span>
+<span class="on">- Claude：老師回覆後改寫 2.4 節</span>
+<span class="on log-h">## 2026-10-21 | 問卷題項改編對照</span>
+<span>**做了什麼**：</span>
+<span>- 12 題對照原量表逐題回譯</span>
+<span>**決定了什麼**：</span>
+<span>- 回譯不一致的 2 題改用原量表的說法</span>
+<span class="on">**下一步**：</span>
+<span class="on">- 王小明：找兩位同學試填</span>
+<span class="on log-h">## 2026-10-19 | 研究架構圖第一版</span>
+<span>**做了什麼**：</span>
+<span>- 畫出四個構念的架構圖</span>
+<span>**決定了什麼**：</span>
+<span>- 先不放調節變數，樣本不夠</span>
+<span class="on">**下一步**：</span>
+<span class="on">- Claude：補每條路徑的文獻依據</span></pre>
+  <figcaption>橘線標出的幾行，是下次打開 Claude Code 時它自動讀到的內容：最新一筆整筆讀，前兩筆只讀標題和下一步。範例裡的王小明是虛構的，橘線照 hook 對這份紀錄的實際輸出標。</figcaption>
 </figure>
 
 <section class="fam fam-pains" aria-labelledby="fam-pains-h">
@@ -168,7 +196,7 @@ header h1 { padding-right: 44px; }
 
 <section id="mechanisms">
   <h2>它加了哪些機制</h2>
-  <p>每張圖裡，藍底的是 hook 自動做或自動擋，忘了也會發生，白底的寫在規則裡，靠 Claude 照做。每個機制的細節見<a href="https://wayhong0928.github.io/claude-workflow-template/docs/how-it-works.html">運作方式</a>。</p>
+  <p>圖裡橘框的是 hook 自動做或自動擋，忘了也會發生；灰框的寫在規則裡，靠 Claude 照做；綠框的由你決定；虛線框是補充說明。每個機制的細節見<a href="https://wayhong0928.github.io/claude-workflow-template/docs/how-it-works.html">運作方式</a>。</p>
 
   <h3 id="m-session">一個 session 從開場到收尾</h3>
 <figure class="diagram">
@@ -220,14 +248,12 @@ header h1 { padding-right: 44px; }
 <path class="dg-line" d="M458,216 L475,216" marker-end="url(#fig1w-h)"/>
 <path class="dg-line" d="M583.0,142 L583.0,164 L117.0,164 L117.0,185" marker-end="url(#fig1w-h)"/>
 <rect class="dg-note" x="10" y="316" width="680" height="56" rx="10"/>
-<text class="dg-s" x="24" y="340">任何階段都可能發生。主對話超過 15 萬 token，context_guard.py 會提醒你先補 log 再下 /clear，只提醒不</text>
-<text class="dg-s" x="24" y="358">擋。</text>
+<text class="dg-s" x="24" y="340">任何階段都可能發生。主對話超過 15 萬 token，context_guard.py 會請 Claude 把進度補進 log，再提醒你下</text>
+<text class="dg-s" x="24" y="358">/clear，只提醒不擋。</text>
 <rect class="dg-key" x="12" y="390" width="22" height="14" rx="4"/>
 <text class="dg-l" x="42" y="402">hook 自動做或自動擋</text>
 <rect class="dg-box" x="180.4" y="390" width="22" height="14" rx="4"/>
 <text class="dg-l" x="210.4" y="402">靠 Claude 照規則做</text>
-<rect class="dg-you" x="342.8" y="390" width="22" height="14" rx="4"/>
-<text class="dg-l" x="372.8" y="402">你做或你決定</text>
 </svg>
 <svg class="dg-narrow" viewBox="0 0 350 774" role="img" aria-labelledby="fig1n-t">
 <title id="fig1n-t">一個 session 從開場到收尾的六個階段。開場注入、派工前載模板、回合結束掃控制字元由 hook 做，決定要不要派、宣告完成前驗收、收尾寫 log 靠 Claude 照規則做。</title>
@@ -270,14 +296,12 @@ header h1 { padding-right: 44px; }
 <text class="dg-s" x="24" y="602">一筆，腳本檢查格式。做完的 TODO 整條刪掉。</text>
 <rect class="dg-note" x="10" y="630" width="330" height="74" rx="10"/>
 <text class="dg-s" x="24" y="654">任何階段都可能發生。主對話超過 15 萬 token，</text>
-<text class="dg-s" x="24" y="672">context_guard.py 會提醒你先補 log 再下</text>
-<text class="dg-s" x="24" y="690">/clear，只提醒不擋。</text>
+<text class="dg-s" x="24" y="672">context_guard.py 會請 Claude 把進度</text>
+<text class="dg-s" x="24" y="690">補進 log，再提醒你下 /clear，只提醒不擋。</text>
 <rect class="dg-key" x="12" y="722" width="22" height="14" rx="4"/>
 <text class="dg-l" x="42" y="734">hook 自動做或自動擋</text>
 <rect class="dg-box" x="180.4" y="722" width="22" height="14" rx="4"/>
 <text class="dg-l" x="210.4" y="734">靠 Claude 照規則做</text>
-<rect class="dg-you" x="12" y="744" width="22" height="14" rx="4"/>
-<text class="dg-l" x="42" y="756">你做或你決定</text>
 </svg>
 <figcaption>一個 session 的六個階段。開場注入、派工前載模板、回合結束掃控制字元由 hook 負責，其餘靠規則。各階段對應的檔案見<a href="https://wayhong0928.github.io/claude-workflow-template/docs/how-it-works.html">運作方式</a>。</figcaption>
 </figure>
@@ -429,35 +453,33 @@ header h1 { padding-right: 44px; }
 <text class="dg-s" x="24" y="243">SessionStart hook 注入 session_log 最新 1 筆全文，第 2、3 筆只放標題與下一步。Claude 先用 1 到 2 句報</text>
 <text class="dg-s" x="24" y="261">告上次進度與待辦。TODO.md 不在注入範圍，靠 log 的下一步指過去。</text>
 <path class="dg-line" d="M177.5,149 L177.5,196" marker-end="url(#fig4w-h)"/>
-<text class="dg-l" x="187.5" y="179" text-anchor="start">開場注入</text>
+<text class="dg-l" x="187.5" y="179" text-anchor="start">開場注入最新 3 筆</text>
 <rect class="dg-key" x="12" y="291" width="22" height="14" rx="4"/>
 <text class="dg-l" x="42" y="303">hook 自動做或自動擋</text>
 <rect class="dg-box" x="180.4" y="291" width="22" height="14" rx="4"/>
 <text class="dg-l" x="210.4" y="303">靠 Claude 照規則做</text>
-<rect class="dg-you" x="342.8" y="291" width="22" height="14" rx="4"/>
-<text class="dg-l" x="372.8" y="303">你做或你決定</text>
 </svg>
 <svg class="dg-narrow" viewBox="0 0 350 500" role="img" aria-labelledby="fig4n-t">
 <title id="fig4n-t">session_log 記做了什麼，TODO 記還沒做什麼。收尾時兩個檔各寫一筆，下個 session 開場 hook 只注入 session_log 的最新三筆，下一步指向 TODO 的某一條。</title>
 <defs><marker id="fig4n-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="dg-box" x="10" y="10" width="330" height="137" rx="10"/>
-<text class="dg-t" x="24" y="34">session_log.md</text>
-<text class="dg-l" x="326" y="34" text-anchor="end">記做了什麼</text>
-<text class="dg-s" x="24" y="56">每筆三段，做了什麼、決定了什麼、下一步，合計 600</text>
-<text class="dg-s" x="24" y="74">字內。新的一筆用 add_session_log.py 插到最上</text>
-<text class="dg-s" x="24" y="92">面。</text>
-<text class="dg-s" x="24" y="115">下一步只寫做到哪裡中斷，指向 TODO 的哪一條，不重</text>
-<text class="dg-s" x="24" y="133">抄。</text>
-<path class="dg-line" d="M50,147 L50,171" marker-end="url(#fig4n-h)"/>
-<rect class="dg-box" x="10" y="173" width="330" height="119" rx="10"/>
-<text class="dg-t" x="24" y="197">TODO.md</text>
-<text class="dg-l" x="326" y="197" text-anchor="end">記還沒做什麼</text>
-<text class="dg-s" x="24" y="219">你要做的事和之後要做的事都寫在這裡，做完就整條刪</text>
-<text class="dg-s" x="24" y="237">掉。</text>
-<text class="dg-s" x="24" y="260">不要留在 log 裡，因為開場只帶最新 3 筆，舊的很快</text>
-<text class="dg-s" x="24" y="278">被擠掉。</text>
+<rect class="dg-box" x="10" y="10" width="330" height="119" rx="10"/>
+<text class="dg-t" x="24" y="34">TODO.md</text>
+<text class="dg-l" x="326" y="34" text-anchor="end">記還沒做什麼</text>
+<text class="dg-s" x="24" y="56">你要做的事和之後要做的事都寫在這裡，做完就整條刪</text>
+<text class="dg-s" x="24" y="74">掉。</text>
+<text class="dg-s" x="24" y="97">不要留在 log 裡，因為開場只帶最新 3 筆，舊的很快</text>
+<text class="dg-s" x="24" y="115">被擠掉。</text>
+<rect class="dg-box" x="10" y="155" width="330" height="137" rx="10"/>
+<text class="dg-t" x="24" y="179">session_log.md</text>
+<text class="dg-l" x="326" y="179" text-anchor="end">記做了什麼</text>
+<text class="dg-s" x="24" y="201">每筆三段，做了什麼、決定了什麼、下一步，合計 600</text>
+<text class="dg-s" x="24" y="219">字內。新的一筆用 add_session_log.py 插到最上</text>
+<text class="dg-s" x="24" y="237">面。</text>
+<text class="dg-s" x="24" y="260">下一步只寫做到哪裡中斷，指向 TODO 的哪一條，不重</text>
+<text class="dg-s" x="24" y="278">抄。</text>
+<text class="dg-l" x="24" y="146">上下兩個檔，收尾時各寫一次</text>
 <path class="dg-line" d="M50,292 L50,316" marker-end="url(#fig4n-h)"/>
-<text class="dg-l" x="62" y="309" text-anchor="start">log 的最新 3 筆</text>
+<text class="dg-l" x="62" y="309" text-anchor="start">開場注入最新 3 筆</text>
 <rect class="dg-key" x="10" y="318" width="330" height="114" rx="10"/>
 <text class="dg-t" x="24" y="342">下個 session 開場</text>
 <text class="dg-l" x="326" y="342" text-anchor="end">機制</text>
@@ -469,8 +491,6 @@ header h1 { padding-right: 44px; }
 <text class="dg-l" x="42" y="460">hook 自動做或自動擋</text>
 <rect class="dg-box" x="180.4" y="448" width="22" height="14" rx="4"/>
 <text class="dg-l" x="210.4" y="460">靠 Claude 照規則做</text>
-<rect class="dg-you" x="12" y="470" width="22" height="14" rx="4"/>
-<text class="dg-l" x="42" y="482">你做或你決定</text>
 </svg>
 <figcaption>session_log 記做了什麼，TODO 記還沒做什麼。接力的原理見 ai-agent-notes 的<a href="https://wayhong0928.github.io/ai-agent-notes/pages/session-handoff.html">跨 session 接力</a>，每一筆的寫法見 <a href="https://github.com/wayhong0928/claude-workflow-template/blob/main/template/.claude/session-log-kit/README.md">session-log-kit 的 README</a>。</figcaption>
 </figure>
@@ -480,7 +500,7 @@ header h1 { padding-right: 44px; }
   <h3>護欄</h3>
   <ul>
     <li>回合結束時，<code>ctrl_char_stop.py</code> 會掃本回合寫過的檔，混進看不見的控制字元就擋下，同一回合最多擋 1 次。</li>
-    <li>主對話超過 15 萬 token，<code>context_guard.py</code> 提醒你補 log 再下 <code>/clear</code>，只提醒，不擋。</li>
+    <li>主對話超過 15 萬 token，<code>context_guard.py</code> 會請 Claude 把進度補進 log，再提醒你下 <code>/clear</code>，只提醒，不擋。</li>
     <li>不能改的原始資料（PDF、問卷原始檔）可以上鎖。plugin 版在 setup 的問題裡選，備用裝法用 <code>--protect</code>。Claude 用編輯工具或 <code>&gt;</code> 重導向都改不了，腳本自己開檔寫入擋不到，說明見 <a href="https://github.com/wayhong0928/claude-workflow-template#保護原始資料">README 的保護原始資料</a>。</li>
   </ul>
   <p class="note">hook 自己出錯時一律放行，不會卡住工作。</p>

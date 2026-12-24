@@ -34,7 +34,7 @@
 | 對話被壓縮後 | 手動 `/compact`、對話太長的自動壓縮、閒置自動壓縮（2.1.299 起預設開啟，超過 20 萬 token 又閒置約一小時）之後，刪掉載入紀錄，下次派工前要重新載入 `dispatch-template`。壓縮後 skill 只留開頭 5,000 tokens | 機制 | `.claude/hooks/compact_flag_reset.py`（PostCompact） |
 | 派工沒過 | 第一次先追問同一個 subagent，再不過才換更強的模型，附上失敗經過 | 自律 | 規則檔「升降級路徑」 |
 | 宣告完成前 | 依風險分三級驗收：0 級不驗、1 級跑腳本貼輸出、2 級派 `verifier` | 自律 | 規則檔「驗證不自驗」 |
-| 工作中 | 主對話超過 15 萬 token 時，提醒先補 log 再下 `/clear` | 機制，只提醒 | `.claude/hooks/context_guard.py` |
+| 工作中 | 主對話超過 15 萬 token 時，請 Claude 把進度補進 log，再提醒你下 `/clear` | 機制，只提醒 | `.claude/hooks/context_guard.py` |
 | 回合結束 | 這一回合寫過的 .md／.json／.py 裡有控制字元就擋下 | 機制 | `.claude/hooks/ctrl_char_stop.py` |
 | 收尾 | session_log 最上面補一筆，用腳本插入、檢查格式 | 自律＋腳本檢查 | `.claude/session-log-kit/add_session_log.py` |
 | 收尾 | TODO 做完的刪掉，新的待辦照格式寫 | 自律 | `TODO.md` 開頭的說明 |
@@ -56,15 +56,14 @@ session_log 跟 Claude Code 內建的 [auto memory](https://code.claude.com/docs
 
 ## TODO 清單怎麼產生
 
-裝了 todo plugin，`todo_core.py` 會讀各專案的 TODO.md、session_log 最新一筆的下一步、goal 計畫檔。開場清單是它每次開 session 當場整理後印出來的；`/todo`、TODO 側欄和輸入框上方的下一步讀它另外寫出的 `todo_index.json`。開了 GitHub 功能（預設關閉）時，還會另外寫一個 `gh_cache.json`。你的 TODO.md 和 session_log 它只讀不寫。
+裝了 todo plugin，`todo_core.py` 會讀各專案的 TODO.md、session_log 最新一筆的下一步、goal 計畫檔，也會掃專案裡檔頭標了到期日的 `.md`。開場清單是它每次開 session 當場整理後印出來的；`/todo`、TODO 側欄和輸入框上方的下一步讀它另外寫出的 `todo_index.json`。開了 GitHub 功能（預設關閉）時，還會另外寫一個 `gh_cache.json`。你的 TODO.md、session_log 和計畫檔，它只讀不寫。
 
-<figure>
-<picture>
-<source media="(max-width: 560px)" srcset="img/5-pro-narrow.svg">
-<img src="img/5-pro-wide.svg" alt="TODO 資料流：讀進 TODO.md、session_log、goal 計畫檔與設定檔，腳本產生 todo_index.json、開場清單與格式警告。">
-</picture>
-<figcaption>TODO 資料流。左邊的檔只讀；沒開 GitHub 功能時，todo_index.json 是唯一會寫的檔，mod 只讀它來畫畫面。</figcaption>
-</figure>
+| 哪支程式 | 什麼時候跑 | 讀什麼 | 產生什麼 |
+|---|---|---|---|
+| `todo_core.py index` | 開 session、Claude 改檔之後、每次送出提示時 | 各專案的 TODO.md、session_log 最新一筆、goal 計畫檔、檔頭標了到期日的 `.md`、`todo.config.json`，還有 `gh_cache.json`（開了 GitHub 功能才有） | `todo_index.json`，給 `/todo`、TODO 側欄和輸入框上方的下一步讀 |
+| `todo_core.py render` | 開 session 時 | 同上 | 開場清單，放進 session 開頭的 context，超過 10,000 字元會截斷 |
+| `todo_core.py gh` | 開 session 時，開了 GitHub 功能才有動作 | GitHub 上的 issue 和 PR | `gh_cache.json` |
+| `todo_lint.py` | Claude 改到設定檔列的 TODO 時 | 那份 TODO.md，檢查每條待辦的格式 | 格式警告，只提醒，不會擋 |
 
 TODO 第一行格式、設定檔欄位、什麼情況下不會動，見 [todo/README.md](https://github.com/wayhong0928/claude-workflow-template/blob/main/todo/README.md)；有期限的檔怎麼標到期日，見同一份的[「有期限的檔」](https://github.com/wayhong0928/claude-workflow-template/blob/main/todo/README.md#有期限的檔)。
 
@@ -96,15 +95,18 @@ TODO 第一行格式、設定檔欄位、什麼情況下不會動，見 [todo/RE
 
 ## plugin 帶了什麼、沒帶什麼
 
-plugin 裝好就生效的只有 hook、skill 和 agent。規則檔、CLAUDE.md、`permissions.deny` 和狀態列，plugin 帶不進專案，要靠 `/workflow-kit:setup` 問過你再寫，狀態列只告訴你怎麼設。官方說明見 [Plugin components](https://code.claude.com/docs/en/plugins/components)。
+plugin 裝好就生效的只有 hook、skill 和 agent。它們留在 plugin 裡，不會出現在專案資料夾。其他的要靠 `/workflow-kit:setup` 問過你再寫進專案，狀態列只告訴你怎麼設。官方說明見 [Plugin components](https://code.claude.com/docs/en/plugins/components)。
 
-<figure>
-<picture>
-<source media="(max-width: 560px)" srcset="img/8-plugin-scope-narrow.svg">
-<img src="img/8-plugin-scope-wide.svg" alt="plugin 帶得了 hook、skill 與 agent。帶不了規則檔、CLAUDE.md、permissions.deny 和狀態列，這四樣由 setup skill 在你同意後寫進專案，或只告訴你怎麼做。">
-</picture>
-<figcaption>plugin 帶得了 hook、skill 與 agent；規則檔、CLAUDE.md、permissions.deny 和狀態列由 setup 處理。</figcaption>
-</figure>
+| 項目 | 由誰提供 | 怎麼生效 |
+|---|---|---|
+| hook（7 個） | plugin | 裝好就生效 |
+| skill（`dispatch-template`、`setup`） | plugin | 裝好就生效 |
+| agent（`verifier`） | plugin | 裝好就生效 |
+| `session_log.md`、`TODO.md` | setup | 從範本複製到專案，已經有就不動 |
+| 規則檔 | setup | 複製成 `.claude/rules/dispatch-and-verify.md`，已經有就不動 |
+| CLAUDE.md | setup | 沒有就依範本新建；有的話，列出缺的段落問你要不要補。兩種情況都會在結尾加一段接力說明 |
+| 鎖原始資料 | setup | 把 `permissions.deny` 整段列給你看，同意才寫進 `settings.json` |
+| 狀態列 | 你自己 | setup 不替你寫，只告訴你怎麼用 `/statusline` 設定 |
 
 ## 檢查不到的地方
 
