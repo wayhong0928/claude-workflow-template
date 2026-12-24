@@ -35,7 +35,7 @@
 
 .fam-guide span { color: var(--fam-soft); font-size: .92rem; }
 
-.fam-stages {
+.fam .fam-stages {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -45,7 +45,7 @@
   counter-reset: fam;
 }
 
-.fam-stage {
+.fam .fam-stage {
   position: relative;
   margin: 0;
   padding: .75rem .8rem .8rem;
@@ -284,8 +284,27 @@ a.fam-card:hover { border-color: var(--fam-acc); transform: translateY(-2px); }
 
 .fam-chip { white-space: nowrap; }
 
-@container (max-width: 700px) {
-  .fam-stages { grid-template-columns: 1fr; gap: 1.1rem; }
+.fam-stage .fam-chip {
+  box-sizing: border-box;
+  margin-right: 0;
+  text-wrap: balance;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: .85rem;
+}
+
+.fam-stage .fam-here {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .1rem .35rem;
+}
+
+.fam-stage .fam-here .fam-tag { margin-left: 0; white-space: nowrap; }
+
+@container (max-width: 760px) {
+  .fam .fam-stages { grid-template-columns: 1fr; gap: 1.1rem; }
   .fam-stage:not(:last-child)::after {
     content: "↓";
     right: auto;
