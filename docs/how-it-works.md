@@ -2,7 +2,7 @@
 
 用建議的 plugin 裝法，你的專案只會多出 `CLAUDE.md`、`session_log.md`、`TODO.md`、`.claude/rules/dispatch-and-verify.md` 和 `.claude/settings.json` 裡的設定。skill、agent 和 hook 留在 plugin 裡，不會出現在專案資料夾。
 
-用備用的 `install.py` 裝法，全部檔案都會複製進專案：
+用備用的 [`install.py` 裝法](install-py.md)，全部檔案都會複製進專案：
 
 ```
 你的專案/
@@ -31,7 +31,7 @@
 | 工作中 | 預設自己做，有三種好處之一才派 subagent | 自律 | `.claude/rules/dispatch-and-verify.md` 第一原則 |
 | 派 subagent 前 | 先載入 `dispatch-template`：寫清楚目標、驗收條件、回報格式，指定模型 | 機制，沒載就擋 | `.claude/hooks/dispatch_gate.py` |
 | 派 subagent 前 | `fork` 不檢查。fork 帶著主對話的 context、用主對話的模型，不吃 `model` 參數，所以要指定模型的派工不用 fork | 自律 | 規則檔第一原則下方 |
-| 對話被壓縮後 | 手動 `/compact`、對話太長的自動壓縮、閒置自動壓縮（2.1.299 起預設開啟，超過 20 萬 token 又閒置約 54 分鐘）之後，刪掉載入紀錄，下次派工前要重新載入 `dispatch-template`。壓縮後 skill 只留開頭 5,000 tokens | 機制 | `.claude/hooks/compact_flag_reset.py`（PostCompact） |
+| 對話被壓縮後 | 手動 `/compact`、對話太長的自動壓縮、閒置自動壓縮（2.1.299 起預設開啟，超過 20 萬 token 又閒置約一小時）之後，刪掉載入紀錄，下次派工前要重新載入 `dispatch-template`。壓縮後 skill 只留開頭 5,000 tokens | 機制 | `.claude/hooks/compact_flag_reset.py`（PostCompact） |
 | 派工沒過 | 第一次先追問同一個 subagent，再不過才換更強的模型，附上失敗經過 | 自律 | 規則檔「升降級路徑」 |
 | 宣告完成前 | 依風險分三級驗收：0 級不驗、1 級跑腳本貼輸出、2 級派 `verifier` | 自律 | 規則檔「驗證不自驗」 |
 | 工作中 | 主對話超過 15 萬 token 時，提醒先補 log 再下 `/clear` | 機制，只提醒 | `.claude/hooks/context_guard.py` |
@@ -56,21 +56,21 @@ session_log 跟 Claude Code 內建的 [auto memory](https://code.claude.com/docs
 
 ## TODO 清單怎麼產生
 
-裝了 todo plugin，`todo_core.py` 會讀各專案的 TODO.md、session_log 最新一筆的下一步、goal 計畫檔。開場清單是它每次開 session 當場整理後印出來的；`/todo`、TODO 側欄和輸入框上方的下一步讀它另外寫出的 `todo_index.json`。plugin 只寫這一個檔。
+裝了 todo plugin，`todo_core.py` 會讀各專案的 TODO.md、session_log 最新一筆的下一步、goal 計畫檔。開場清單是它每次開 session 當場整理後印出來的；`/todo`、TODO 側欄和輸入框上方的下一步讀它另外寫出的 `todo_index.json`。開了 GitHub 功能（預設關閉）時，還會另外寫一個 `gh_cache.json`。你的 TODO.md 和 session_log 它只讀不寫。
 
 <figure>
 <picture>
 <source media="(max-width: 560px)" srcset="img/5-pro-narrow.svg">
-<img src="img/5-pro-wide.svg" alt="TODO 資料流：讀進 TODO.md、session_log、goal 計畫檔與設定檔，三支腳本產生 todo_index.json、開場清單與格式警告。">
+<img src="img/5-pro-wide.svg" alt="TODO 資料流：讀進 TODO.md、session_log、goal 計畫檔與設定檔，腳本產生 todo_index.json、開場清單與格式警告。">
 </picture>
-<figcaption>TODO 資料流。左邊的檔只讀；todo_index.json 是唯一會寫的檔，mod 只讀它來畫畫面。</figcaption>
+<figcaption>TODO 資料流。左邊的檔只讀；沒開 GitHub 功能時，todo_index.json 是唯一會寫的檔，mod 只讀它來畫畫面。</figcaption>
 </figure>
 
-TODO 第一行格式、設定檔欄位、什麼情況下不會動，見 [todo/README.md](../todo/README.md)；計畫檔和有效期檔怎麼命名、放哪，見 [conventions.md](conventions.md)。
+TODO 第一行格式、設定檔欄位、什麼情況下不會動，見 [todo/README.md](https://github.com/wayhong0928/claude-workflow-template/blob/main/todo/README.md)；有期限的檔怎麼標到期日，見同一份的[「有期限的檔」](https://github.com/wayhong0928/claude-workflow-template/blob/main/todo/README.md#有期限的檔)。
 
 ## 大的工作：先讓 Claude 訪談你
 
-寫一整章、設計問卷這類你自己也還沒想清楚的工作，先讓 Claude 問你，再動手。這是官方 [best practices](https://code.claude.com/docs/en/best-practices#let-claude-interview-you) 的做法，把【】換成你的工作：
+寫一整章、設計問卷這類你自己也還沒想清楚的工作，先讓 Claude 問你，再動手。這是官方 [best practices](https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first) 的做法，把【】換成你的工作：
 
 ```text
 我要【寫第二章文獻探討】。用 AskUserQuestion 工具詳細訪談我：這章要回答什麼問題、涵蓋哪些構念和文獻、哪些不寫，還有我可能沒想到的難處。不要問顯而易見的事。問完後寫成 plan/ch2-outline.md：每節講什麼、用哪些文獻、哪些不寫，最後一段寫怎麼檢查這章寫完了。
@@ -82,7 +82,7 @@ TODO 第一行格式、設定檔欄位、什麼情況下不會動，見 [todo/RE
 
 改一整章、整理一批文獻筆記這類動到很多檔案、要跑很多回合的工作，照這三步：
 
-1. **先規劃**：按 `Shift+Tab` 切到 plan mode（或在訊息前加 `/plan`），請 Claude 讀檔、提計畫。plan mode 裡 Claude 只讀不改。計畫要附一份可以逐條勾選的驗收條件，例如「第二章每段都有引用」「`notes/` 每份筆記的研究問題、方法、發現三欄都填了」。寫成一段散文的計畫，請它重寫。
+1. **先規劃**：按 `Shift+Tab` 切到 plan mode（或在訊息前加 `/plan`），請 Claude 讀檔、提計畫。plan mode 裡，你核准計畫之前，Claude 的編輯工具通常會被擋住，但它跑的指令仍可能改到檔案。計畫要附一份可以逐條勾選的驗收條件，例如「第二章每段都有引用」「`notes/` 每份筆記的研究問題、方法、發現三欄都填了」。寫成一段散文的計畫，請它重寫。
 2. **核准時選 auto mode**：計畫好了，Claude Code 會問你要不要執行，選「Yes, and use auto mode」（auto mode 不能用時，例如組織關掉了，這個選項會變成「Yes, auto-accept edits」）。下一步的 `/goal` 不會改權限模式，留在手動模式的話，設定沒允許的工具呼叫都會停下來問你。auto mode 要帳號方案、模型和組織設定都允許才會出現（官方 [permission-modes](https://code.claude.com/docs/en/permission-modes)）。
 3. **設 `/goal`**：打 `/goal` 加上完成條件，Claude 會一回合接一回合做，直到另一個模型判斷條件達成。這個判斷的模型只讀對話內容，不會自己跑指令或開檔，所以條件要寫成「對話裡看得到的證據」。這個判斷每回合都會跑一次，長任務會一直耗用額度，回合上限就是用來設停損的，額度少的話設低一點。
 
@@ -92,7 +92,7 @@ TODO 第一行格式、設定檔欄位、什麼情況下不會動，見 [todo/RE
 /goal 計畫的驗收條件逐條在對話裡貼出檢查結果，verifier 的報告已貼出且沒有致命或錯誤等級的問題；不得修改 pdf/ 與 data/；或跑滿 20 回合就停
 ```
 
-小改動不用這樣做，直接交代就好。plan mode 裡第一次派 `Explore` 或 `Plan` 可能會被派工檢查擋一次，載入 `dispatch-template` 後就會放行（見 README 已知限制）。
+小改動不用這樣做，直接交代就好。plan mode 裡第一次派 `Explore` 或 `Plan` 可能會被派工檢查擋一次，載入 `dispatch-template` 後就會放行（見 [README 的已知限制](https://github.com/wayhong0928/claude-workflow-template#已知限制)）。
 
 ## plugin 帶了什麼、沒帶什麼
 
@@ -106,9 +106,22 @@ plugin 裝好就生效的只有 hook、skill 和 agent。規則檔、CLAUDE.md�
 <figcaption>plugin 帶得了 hook、skill 與 agent；規則檔、CLAUDE.md、permissions.deny 和狀態列由 setup 處理。</figcaption>
 </figure>
 
+## 檢查不到的地方
+
+- 派工檢查管不到 `fork`（見上面的表）。fork mode 預設開啟（終端機互動模式從 2.1.232 起），Claude 可以自己決定開 fork，所以「派工前寫清楚」「指定模型省額度」這兩條在 fork 上不成立（官方 [sub-agents](https://code.claude.com/docs/en/sub-agents#how-forks-differ-from-other-subagents)）。
+- 用 Workflow 工具（多 agent 編排腳本）派出的 agent 也不經過派工檢查，實測 `dispatch_gate.py` 不會觸發。這類派工有沒有照 `dispatch-template` 寫，只能靠 Claude 自己遵守規則檔。
+- `ctrl_char_stop.py` 只檢查得到 transcript（Claude Code 存的對話紀錄）裡有完整路徑的檔案。指令裡用變數組出來的路徑會漏掉，macOS、Linux 上含空白的路徑要有引號包住才抓得到。subagent 寫的檔案記在另一份 transcript，也不在檢查範圍。同一回合最多擋 1 次。
+- hook 腳本和 `.claude/settings.json` 每回合都會自動執行，安裝時沒有替它們加 deny 規則。Claude Code 本來就把 `.claude/` 當成保護路徑，手動模式和 acceptEdits 模式下寫入前一定問你，auto mode 下交給分類模型審查，settings 裡的 allow 規則也放行不了（官方 [permission-modes](https://code.claude.com/docs/en/permission-modes#protected-paths)）。再加 deny，連你自己請 Claude 改設定、setup 寫保護規則都會被擋。
+
+## 測試過的環境與搬到 Codex
+
+- Claude Code 實機只在 Windows 原生跑過；hook 與安裝程式的測試在 Windows 和 WSL2（Ubuntu）都跑過；macOS 沒測過。各版測試用的 Claude Code 版本記在 [CHANGELOG](../CHANGELOG.md)。
+- 最低版本 2.1.292 是這樣定的：用到的功能（hook 的 `args` 寫法、plugin 設定值 `${user_config.*}`）最晚在 2.1.207 就有，2.1.292 到 2.1.308 之間沒有逐版測過。
+- 想搬去 Codex 用的話，規則要放 `AGENTS.md`，skill 要放 `.agents/skills/`，hook 要放 `.codex/hooks.json`。派工檢查靠 Claude Code 的 Skill 工具事件，控制字元檢查要讀 Claude Code 的 transcript（Codex 官方文件寫明它的 transcript 格式不是穩定介面），這兩支 hook 不能直接搬過去用。
+
 ## 改成自己的版本
 
-plugin 裝法只能改專案裡的規則檔和 `CLAUDE.md`；要改 skill、agent 或 hook，改用 `install.py` 裝法。下面的路徑都是 `install.py` 裝法的。
+plugin 裝法只能改專案裡的規則檔和 `CLAUDE.md`；要改 skill、agent 或 hook，改用 [`install.py` 裝法](install-py.md)。下面的路徑都是 `install.py` 裝法的。
 
 - 規則寫在 `.claude/rules/dispatch-and-verify.md`，派工模板在 `.claude/skills/dispatch-template/SKILL.md`，直接改就好。同一條規則只寫在一個地方，不然改了一邊，另一邊會過時。
 - 改之前先備份或 commit 一次，改壞了才還原得回來。

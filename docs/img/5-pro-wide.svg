@@ -57,7 +57,7 @@
 <path class="dg-line" d="M181,260 L221,260" marker-end="url(#5-proww-h)"/>
 <rect class="dg-box" x="494" y="10" width="196" height="96" rx="10"/>
 <text class="dg-c" x="508" y="34">todo_index.json</text>
-<text class="dg-s" x="508" y="56">唯一會寫的檔。mod 只讀它，</text>
+<text class="dg-s" x="508" y="56">預設只寫這檔。mod 只讀它，</text>
 <text class="dg-s" x="508" y="74">畫 /todo、TODO 側欄、輸入</text>
 <text class="dg-s" x="508" y="92">框上方的下一步。</text>
 <path class="dg-line" d="M443,40 L493,40" marker-end="url(#5-proww-h)"/>
