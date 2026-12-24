@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Claude Code 工作流 template</title>
-<meta name="description" content="給研究生用的 Claude Code 專案設定：開場自動接上次進度、派 subagent 前先套派工模板、產出交給另一個 agent 驗收，另有幾支 hook 擋常見的錯。">
+<meta name="description" content="給研究生用的 Claude Code 設定：打開就知道上次做到哪，重要的產出交給另一個 AI 檢查，原始資料可以上鎖。">
 <link rel="stylesheet" href="assets/diagram.css">
 <style>
 :root {
@@ -103,6 +103,7 @@ footer { margin-top: 56px; color: var(--muted); font-size: 0.9rem; }
 header h1 { padding-right: 44px; }
 @media print { .themebtn { display: none; } }
 </style>
+<link rel="stylesheet" href="assets/family.css">
 <script>
 (function () {
   try {
@@ -117,11 +118,10 @@ header h1 { padding-right: 44px; }
 
 <header>
   <h1>Claude Code 工作流 template</h1>
-  <p class="lead">給研究生用的 Claude Code 工作流程設定，裝進你自己的論文或筆記資料夾就能用。開場自動接上次進度，派 subagent 前先套派工模板，產出交給另一個 agent 驗收，另有幾支 hook 擋常見的錯。需要能用 Claude Code 的帳號（Pro 以上的付費方案或 API 額度）和 Python 3，不需要會 Git。</p>
+  <p class="lead">Claude Code 是在終端機裡用的 AI 助手，能直接讀寫你電腦上的檔案。這是給研究生用的一套設定，裝進你的論文或筆記資料夾之後，每次打開它會先說上次做到哪，重要的段落寫完會交給另一個沒參與寫作的 AI 檢查，原始資料也可以鎖起來，不讓它直接編輯。需要能用 Claude Code 的帳號（Pro 以上的付費方案或 API 額度）、Python 3 和 Git，不用自己打 Git 指令。</p>
   <div class="actions">
-    <a class="btn primary" href="https://github.com/wayhong0928/claude-workflow-template">到 GitHub 下載</a>
-    <a class="btn" href="#install">安裝步驟</a>
-    <a class="btn" href="https://github.com/wayhong0928/claude-workflow-template/blob/main/docs/vs-superpowers.md">跟 Superpowers 比較</a>
+    <a class="btn primary" href="#install">安裝步驟</a>
+    <a class="btn" href="https://github.com/wayhong0928/claude-workflow-template#readme">完整說明（GitHub）</a>
   </div>
 </header>
 
@@ -133,132 +133,37 @@ header h1 { padding-right: 44px; }
 <section class="fam fam-pains" aria-labelledby="fam-pains-h">
 <h2 id="fam-pains-h">你是不是卡在這裡</h2>
 <div class="fam-pain-grid">
-<div class="fam-pain"><b>每次開新對話都要重講進度</b><q>上次做到哪？哪一節還沒改？</q><p>收尾時記一筆 session_log，下次開場 hook 自動把最新一筆全文和前兩筆的下一步交給 Claude。</p><p class="fam-go"><a href="#m-relay">session_log 與 TODO 接力</a></p></div>
-<div class="fam-pain"><b>派 subagent 做完，不知道對不對</b><q>它說改好了，我要怎麼確認？</q><p>派工前先套模板寫清楚驗收條件，產出依風險分三級，該驗的交給另一個 agent 核對。</p><p class="fam-go"><a href="#m-dispatch">派工到驗收</a><a href="#m-verify">驗收分三級</a></p></div>
-<div class="fam-pain"><b>規則寫了，Claude 還是忘</b><q>明明寫在 CLAUDE.md，怎麼又犯？</q><p>一定要發生的事改用 hook 處理，例如開場注入進度、派工前檢查有沒有載入模板。</p><p class="fam-go"><a href="#mechanisms">它加了哪些機制</a><a href="#limits">已知限制</a></p></div>
+<div class="fam-pain"><b>每次開新對話都要重講進度</b><q>上次做到哪？哪一節還沒改？</q><p>收尾時在 session_log（工作紀錄檔）記一筆，下次開場自動把最新一筆全文和前兩筆的下一步交給 Claude。</p><p class="fam-go"><a href="#m-relay">session_log 與 TODO 接力</a></p></div>
+<div class="fam-pain"><b>派 subagent 做完，不知道對不對</b><q>它說改好了，我要怎麼確認？</q><p>subagent 是 Claude 另外開的助手，做完一件事再回報。派工前先套模板寫清楚驗收條件，產出依風險分三級，該驗的交給另一個 subagent 核對。</p><p class="fam-go"><a href="#m-dispatch">派工到驗收</a></p></div>
+<div class="fam-pain"><b>規則寫了，Claude 還是忘</b><q>明明寫在 CLAUDE.md，怎麼又犯？</q><p>一定要發生的事改用 hook（在固定時間點自動執行的小程式）處理，例如開場注入進度、派工前檢查有沒有載入模板。</p><p class="fam-go"><a href="#mechanisms">它加了哪些機制</a><a href="#limits">已知限制</a></p></div>
 </div>
 </section>
 
-<!-- family:flow:start -->
-<link rel="stylesheet" href="assets/family.css">
-<div class="fam fam-flow" role="region" aria-labelledby="fam-flow-h">
-<h2 id="fam-flow-h">在整套論文流程的哪一站</h2>
-<a class="fam-guide" style="--i:0" href="https://wayhong0928.github.io/mis-thesis-guide/"><b>論文指南</b><span>每一站該怎麼做，都有一頁說明</span></a>
-<ol class="fam-stages">
-<li class="fam-stage" style="--i:1"><b>找題目</b><a class="fam-chip" href="https://github.com/wayhong0928/mis-thesis-skills">thesis-toolkit</a></li>
-<li class="fam-stage" style="--i:2"><b>讀文獻</b><a class="fam-chip" href="https://wayhong0928.github.io/thesis-notes-template/">論文筆記庫範本</a></li>
-<li class="fam-stage" style="--i:3"><b>設計與分析</b><a class="fam-chip" href="https://wayhong0928.github.io/thesis-notes-template/">論文筆記庫範本</a></li>
-<li class="fam-stage" style="--i:4"><b>寫論文</b><a class="fam-chip" href="https://wayhong0928.github.io/mis-thesis-guide/pages/prompts.html#skill-lite-writing">檢查寫法的提示詞</a></li>
-<li class="fam-stage" style="--i:5"><b>口試與修訂</b><a class="fam-chip" href="https://wayhong0928.github.io/md-to-slides/">md-to-slides</a></li>
-</ol>
-<div class="fam-base fam-on" style="--i:6"><b>每一站都用得到的 AI 工作環境</b><span class="fam-chip fam-here" aria-current="page">Claude Code 工作流 template<em class="fam-tag">你在這裡</em></span><a class="fam-chip" href="https://wayhong0928.github.io/ai-agent-notes/">AI Agent 筆記</a></div>
-<p class="fam-more"><a href="https://wayhong0928.github.io/mis-thesis-guide/pages/ai-thesis-stages.html">看整套流程怎麼走</a></p>
-</div>
-<!-- family:flow:end -->
-
 <section id="what">
   <h2>這是什麼、給誰</h2>
-  <p>一篇論文要寫好幾個月，會跨很多個 session。Claude Code 的 auto memory 由 Claude 自己決定要記什麼，不保證記下上次做到哪；<code>--continue</code> 只能接回上一段對話。派 subagent 做事時，常常沒交代清楚要什麼、做完怎麼算完成；做完了，也沒有人回頭核對。這個 template 以 plugin 的形式（名稱 workflow-kit）把這幾件事分成兩類來處理。</p>
+  <p>一篇論文要寫好幾個月，會跨很多個 session（從打開 Claude Code 到關掉的一段對話）。Claude Code 的 auto memory 由 Claude 自己決定要記什麼，不保證記下上次做到哪；<code>--continue</code> 只能接回上一段對話。派 subagent 做事時，常常沒交代清楚要什麼、做完怎麼算完成；做完了，也沒有人回頭核對。這個 template 以 plugin 的形式（名稱 workflow-kit）把這幾件事分成兩類來處理。</p>
   <div class="principle">忘了也要發生的事交給 hook，需要判斷的事寫成規則，讓 Claude 照做。</div>
   <p>hook 是 Claude Code 在特定時間點自動執行的腳本，可以注入內容，也可以擋下動作。規則寫在 <code>.claude/rules/</code> 和 skill 裡，靠 Claude 自律，不一定每次都照做。</p>
-  <p>適合用 Claude Code（終端機版）、以寫作和研究為主、一個專案會跨很多 session 的人，例如論文、文獻筆記、報告。純寫程式的話，<a href="https://github.com/obra/superpowers">Superpowers</a> 這類套件比較合適，差異見<a href="https://github.com/wayhong0928/claude-workflow-template/blob/main/docs/vs-superpowers.md">這份比較</a>。Windows 原生在實機上跑過，WSL2（Ubuntu）跑過 hook 與安裝程式的測試，macOS 沒測過。完整的適用條件見 <a href="https://github.com/wayhong0928/claude-workflow-template#適合誰">README 的適合誰</a>。</p>
+  <p>適合用 Claude Code（終端機版）、以寫作和研究為主、一個專案會跨很多 session 的人，例如論文、文獻筆記、報告。純寫程式的話，<a href="https://github.com/obra/superpowers">Superpowers</a> 這類套件比較合適。Windows 原生在實機上跑過，WSL2（Ubuntu）跑過 hook 與安裝程式的測試，macOS 沒測過。完整的適用條件見 <a href="https://github.com/wayhong0928/claude-workflow-template#適合誰">README 的適合誰</a>。</p>
   <p class="note">Claude Code 的設定分哪幾層、CLAUDE.md 放哪裡，是跟這套 workflow 無關的通用原理，見 ai-agent-notes 的<a href="https://wayhong0928.github.io/ai-agent-notes/pages/official-config.html">Claude Code 設定總覽</a>。</p>
 </section>
 
 <section id="install">
   <h2>怎麼裝</h2>
-  <p>plugin 是主要的裝法。公司電腦擋外部套件來源時，才用 install.py 備用裝法。兩種裝法與更新路徑的對照圖在下一節。</p>
+  <p>用 plugin（Claude Code 的外掛）裝，整段貼給 Claude Code 就好。</p>
   <ol>
-    <li>先確認環境。Claude Code 2.1.292 以上、Python 3.8 以上，不需要 PowerShell，Git 也不是必要的。檢查方法見 <a href="https://github.com/wayhong0928/claude-workflow-template#安裝前確認環境">README 的環境表</a>。</li>
+    <li>先確認環境。Claude Code 2.1.292 以上、Python 3.8 以上，還要有 Git，Claude Code 會用它從 GitHub 抓 plugin。檢查方法和沒有時怎麼裝，見 <a href="https://github.com/wayhong0928/claude-workflow-template#安裝前確認環境">README 的環境表</a>。</li>
     <li>讓 AI 幫你裝成 plugin。在你的專案資料夾開 Claude Code，貼上下面這段。每一步它都會先說要跑什麼，等你同意才做。
 <pre class="prompt">請幫我在目前這個資料夾裝 workflow-kit（https://github.com/wayhong0928/claude-workflow-template）。每一步先說要跑什麼指令，等我同意再做。
-1. 檢查 claude --version 要 2.1.292 以上；Python 依序試 python、python3、py（py 只在 Windows 試），要 3.8 以上，Windows 上跳出 Microsoft Store 或印出 "Python was not found" 算沒有。缺哪個就停下來告訴我怎麼裝。
+1. 檢查 claude --version 要 2.1.292 以上；Python 依序試 python、python3、py（py 只在 Windows 試），要 3.8 以上，Windows 上跳出 Microsoft Store 或印出 "Python was not found" 算沒有；git --version 要跑得出版本。缺哪個就停下來告訴我怎麼裝。
 2. 跑 claude plugin marketplace add wayhong0928/claude-workflow-template
 3. 跑 claude plugin install workflow-kit@workflow-kit --scope project --config python=&lt;第 1 步找到的 Python 指令&gt;
 4. 請我關掉 Claude Code、在同一個資料夾重開，再打 /workflow-kit:setup，照它的問題一題一題回答。</pre>
-    setup 寫進 <code>.claude/</code> 的檔，Claude Code 會先問你要不要允許，這是正常的。</li>
+    setup 寫進 <code>.claude/</code> 的檔時，手動模式和 acceptEdits 會先問你要不要允許，這是正常的；auto mode 交給分類模型審查，多半不會問。</li>
     <li>裝完後重開 <code>claude</code>，打 <code>/hooks</code>，看得到 workflow-kit 的 7 個 hook（<code>PreToolUse</code>、<code>PostToolUse</code>、<code>PostCompact</code>、<code>UserPromptExpansion</code>、<code>UserPromptSubmit</code>、<code>Stop</code>、<code>SessionStart</code>）才算裝好。</li>
-    <li>公司電腦擋外部套件來源時，管理員可以限制只能從核准的來源裝 plugin，上面第 2 步會失敗。改用 <a href="https://github.com/wayhong0928/claude-workflow-template#備用用-installpy-裝">README 的備用裝法</a>，用 <code>install.py</code> 把檔案複製進你的專案，原本的設定會保留，改動前先備份，不要了可以用 <code>--uninstall</code> 移除。</li>
+    <li>公司電腦擋外部套件來源時，管理員可以限制只能從核准的來源裝 plugin，上面第 2 步會失敗。改用<a href="https://github.com/wayhong0928/claude-workflow-template/blob/main/docs/install-py.md">備用裝法</a>，用 <code>install.py</code> 把檔案複製進你的專案，原本的設定會保留，改動前先備份，不要了可以用 <code>--uninstall</code> 移除。</li>
   </ol>
-</section>
-
-<section id="update">
-  <h2>怎麼更新</h2>
-  <p>兩種裝法各有自己的更新路徑，不要混用。已經用 plugin 裝過的專案，install.py 偵測到會停下來。</p>
-<figure class="diagram">
-<svg class="dg-wide" viewBox="0 0 700 312" role="img" aria-labelledby="fig7w-t">
-<title id="fig7w-t">兩種裝法與各自的更新路徑。plugin 是建議的做法，裝與更新都靠 claude plugin 指令，裝完重開 Claude Code。install.py 是備用，把檔案複製進專案，更新時下載新版再跑一次。</title>
-<defs><marker id="fig7w-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="dg-box" x="10" y="10" width="335" height="96" rx="10"/>
-<text class="dg-t" x="24" y="34">裝</text>
-<text class="dg-l" x="331" y="34" text-anchor="end">plugin，建議</text>
-<text class="dg-s" x="24" y="56">1 加入 marketplace。2 用 --scope project 安裝，</text>
-<text class="dg-s" x="24" y="74">並用 --config 指定 Python 指令。3 重開 Claude</text>
-<text class="dg-s" x="24" y="92">Code，打 /workflow-kit:setup 回答問題。</text>
-<rect class="dg-box" x="355" y="10" width="335" height="96" rx="10"/>
-<text class="dg-t" x="369" y="34">更新</text>
-<text class="dg-l" x="676" y="34" text-anchor="end">plugin</text>
-<text class="dg-s" x="369" y="56">1 更新 marketplace 的清單。2 更新 workflow-kit。</text>
-<text class="dg-s" x="369" y="74">3 重開 Claude Code。setup 複製進專案的規則檔不</text>
-<text class="dg-s" x="369" y="92">會跟著換。</text>
-<rect class="dg-box" x="10" y="126" width="335" height="96" rx="10"/>
-<text class="dg-t" x="24" y="150">裝</text>
-<text class="dg-l" x="331" y="150" text-anchor="end">install.py，備用</text>
-<text class="dg-s" x="24" y="172">1 下載 template 到專案以外的地方。2 先加</text>
-<text class="dg-s" x="24" y="190">--dry-run 預演。3 拿掉 --dry-run 正式跑。公司</text>
-<text class="dg-s" x="24" y="208">電腦擋外部套件來源時用這條。</text>
-<rect class="dg-box" x="355" y="126" width="335" height="96" rx="10"/>
-<text class="dg-t" x="369" y="150">更新</text>
-<text class="dg-l" x="676" y="150" text-anchor="end">install.py</text>
-<text class="dg-s" x="369" y="172">下載新版，照同樣的步驟再跑一次 install.py。它會</text>
-<text class="dg-s" x="369" y="190">先備份再覆蓋。</text>
-<path class="dg-line" d="M346,40 L354,40" marker-end="url(#fig7w-h)"/>
-<path class="dg-line" d="M346,156 L354,156" marker-end="url(#fig7w-h)"/>
-<rect class="dg-note" x="10" y="238" width="680" height="56" rx="10"/>
-<text class="dg-s" x="24" y="262">plugin 的自動更新預設關閉，要自己在 /plugin 的 Marketplaces 分頁開。已用 plugin 裝過的專案，</text>
-<text class="dg-s" x="24" y="280">install.py 偵測到會停下來，兩條不要混用。</text>
-</svg>
-<svg class="dg-narrow" viewBox="0 0 350 546" role="img" aria-labelledby="fig7n-t">
-<title id="fig7n-t">兩種裝法與各自的更新路徑。plugin 是建議的做法，裝與更新都靠 claude plugin 指令，裝完重開 Claude Code。install.py 是備用，把檔案複製進專案，更新時下載新版再跑一次。</title>
-<defs><marker id="fig7n-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="dg-box" x="10" y="10" width="330" height="96" rx="10"/>
-<text class="dg-t" x="24" y="34">裝</text>
-<text class="dg-l" x="326" y="34" text-anchor="end">plugin，建議</text>
-<text class="dg-s" x="24" y="56">1 加入 marketplace。2 用 --scope project 安裝，</text>
-<text class="dg-s" x="24" y="74">並用 --config 指定 Python 指令。3 重開 Claude</text>
-<text class="dg-s" x="24" y="92">Code，打 /workflow-kit:setup 回答問題。</text>
-<path class="dg-line" d="M50,106 L50,126" marker-end="url(#fig7n-h)"/>
-<rect class="dg-box" x="10" y="128" width="330" height="96" rx="10"/>
-<text class="dg-t" x="24" y="152">更新</text>
-<text class="dg-l" x="326" y="152" text-anchor="end">plugin</text>
-<text class="dg-s" x="24" y="174">1 更新 marketplace 的清單。2 更新</text>
-<text class="dg-s" x="24" y="192">workflow-kit。3 重開 Claude Code。setup 複製</text>
-<text class="dg-s" x="24" y="210">進專案的規則檔不會跟著換。</text>
-<rect class="dg-box" x="10" y="244" width="330" height="96" rx="10"/>
-<text class="dg-t" x="24" y="268">裝</text>
-<text class="dg-l" x="326" y="268" text-anchor="end">install.py，備用</text>
-<text class="dg-s" x="24" y="290">1 下載 template 到專案以外的地方。2 先加</text>
-<text class="dg-s" x="24" y="308">--dry-run 預演。3 拿掉 --dry-run 正式跑。公司</text>
-<text class="dg-s" x="24" y="326">電腦擋外部套件來源時用這條。</text>
-<path class="dg-line" d="M50,340 L50,360" marker-end="url(#fig7n-h)"/>
-<rect class="dg-box" x="10" y="362" width="330" height="78" rx="10"/>
-<text class="dg-t" x="24" y="386">更新</text>
-<text class="dg-l" x="326" y="386" text-anchor="end">install.py</text>
-<text class="dg-s" x="24" y="408">下載新版，照同樣的步驟再跑一次 install.py。它</text>
-<text class="dg-s" x="24" y="426">會先備份再覆蓋。</text>
-<rect class="dg-note" x="10" y="454" width="330" height="74" rx="10"/>
-<text class="dg-s" x="24" y="478">plugin 的自動更新預設關閉，要自己在 /plugin 的</text>
-<text class="dg-s" x="24" y="496">Marketplaces 分頁開。已用 plugin 裝過的專案，</text>
-<text class="dg-s" x="24" y="514">install.py 偵測到會停下來，兩條不要混用。</text>
-</svg>
-<figcaption>plugin 是主要的裝法，裝與更新都靠 claude plugin 指令。install.py 是備用，把檔案複製進專案，更新時下載新版再跑一次。</figcaption>
-</figure>
-  <ul>
-    <li>plugin：跑 <code>claude plugin marketplace update workflow-kit</code>，再跑 <code>claude plugin update workflow-kit@workflow-kit</code>，重開 Claude Code。hook、skill、verifier 會換成新版；setup 複製進專案的 <code>.claude/rules/dispatch-and-verify.md</code> 不會跟著換，想換就請 Claude 比對它和新版的差異再決定。</li>
-    <li>備用裝法：下載新版，照 README 備用裝法的步驟再跑一次 install.py，它會先備份再覆蓋。</li>
-    <li>自動更新：plugin 的自動更新在第三方 marketplace 預設關閉。想開的話，在 Claude Code 打 <code>/plugin</code>，到 Marketplaces 分頁選 workflow-kit，再選 Enable auto-update。開了以後，Claude Code 在 session 開始後於背景更新，正在跑的 session 維持舊版，下一個 session 才載入新版。出處是官方文件的 <a href="https://code.claude.com/docs/en/plugins/install#keep-plugins-updated">Keep plugins updated</a>。</li>
-  </ul>
-  <p class="note">更新指令的完整寫法在 <a href="https://github.com/wayhong0928/claude-workflow-template#更新">README 的更新一節</a>。</p>
+  <p>更新跑兩行指令再重開，移除跑一行，寫法見 README 的<a href="https://github.com/wayhong0928/claude-workflow-template#更新">更新</a>與<a href="https://github.com/wayhong0928/claude-workflow-template#移除-plugin">移除 plugin</a>。</p>
 </section>
 
 <section id="mechanisms">
@@ -495,91 +400,7 @@ header h1 { padding-right: 44px; }
 <rect class="dg-you" x="12" y="682" width="22" height="14" rx="4"/>
 <text class="dg-l" x="42" y="694">你做或你決定</text>
 </svg>
-<figcaption>派 subagent 到驗收。載模板這一步有 hook 把關，其餘靠規則。原理見 ai-agent-notes 的<a href="https://wayhong0928.github.io/ai-agent-notes/pages/subagent.html">Subagent 入門與實戰</a>，hook 怎麼擋見<a href="https://wayhong0928.github.io/ai-agent-notes/pages/hooks-subagents.html">Hooks 與 Subagent 設定</a>，完整規則見 <a href="https://github.com/wayhong0928/claude-workflow-template/blob/main/template/.claude/rules/dispatch-and-verify.md"><code>dispatch-and-verify.md</code></a>。</figcaption>
-</figure>
-
-  <h3 id="m-verify">驗收分三級</h3>
-<figure class="diagram">
-<svg class="dg-wide" viewBox="0 0 700 349" role="img" aria-labelledby="fig3w-t">
-<title id="fig3w-t">驗收分三級。0 級是照抄與單行修改，不派 verifier。1 級是批次修改、程式與腳本，跑測試並貼出輸出。2 級是論文正文、公開網站內容、規則檔與報告結論，派 fresh-context 的 verifier。</title>
-<defs><marker id="fig3w-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="dg-box" x="10" y="10" width="214" height="209" rx="10"/>
-<text class="dg-t" x="24" y="34">0 級　不派</text>
-<text class="dg-l" x="24" y="56">產出</text>
-<text class="dg-s" x="24" y="74">照抄使用者提供的內容、</text>
-<text class="dg-s" x="24" y="92">session_log、TODO、搬檔、</text>
-<text class="dg-s" x="24" y="110">單行修改</text>
-<text class="dg-l" x="24" y="133">怎麼驗</text>
-<text class="dg-s" x="24" y="151">不派 verifier，回報寫明理由</text>
-<rect class="dg-box" x="243" y="10" width="214" height="209" rx="10"/>
-<text class="dg-t" x="257" y="34">1 級　跑測試</text>
-<text class="dg-l" x="257" y="56">產出</text>
-<text class="dg-s" x="257" y="74">批次修改、數字加總、程式、腳</text>
-<text class="dg-s" x="257" y="92">本、hook</text>
-<text class="dg-l" x="257" y="115">怎麼驗</text>
-<text class="dg-s" x="257" y="133">跑腳本或測試，把輸出貼出來當</text>
-<text class="dg-s" x="257" y="151">證據</text>
-<rect class="dg-key" x="476" y="10" width="214" height="209" rx="10"/>
-<text class="dg-t" x="490" y="34">2 級　派 verifier</text>
-<text class="dg-l" x="490" y="56">產出</text>
-<text class="dg-s" x="490" y="74">論文正文與文獻筆記、公開網站</text>
-<text class="dg-s" x="490" y="92">內容、規則檔、報告的結論與出</text>
-<text class="dg-s" x="490" y="110">處</text>
-<text class="dg-l" x="490" y="133">怎麼驗</text>
-<text class="dg-s" x="490" y="151">派 fresh-context 的</text>
-<text class="dg-s" x="490" y="169">verifier，只給驗收條件與檔案。</text>
-<text class="dg-s" x="490" y="187">高風險判斷再加一路 opus 第二</text>
-<text class="dg-s" x="490" y="205">意見</text>
-<path class="dg-line" d="M16,245 L684,245" marker-end="url(#fig3w-h)"/>
-<text class="dg-l" x="350" y="237" text-anchor="middle">風險愈高，驗收愈獨立</text>
-<rect class="dg-note" x="10" y="263" width="680" height="38" rx="10"/>
-<text class="dg-s" x="24" y="287">拿不準在哪一級，往上一級算。verifier 不修檔這一點寫在它的指示裡，沒有技術上鎖住。</text>
-<rect class="dg-key" x="12" y="319" width="22" height="14" rx="4"/>
-<text class="dg-l" x="42" y="331">hook 自動做或自動擋</text>
-<rect class="dg-box" x="180.4" y="319" width="22" height="14" rx="4"/>
-<text class="dg-l" x="210.4" y="331">靠 Claude 照規則做</text>
-<rect class="dg-you" x="342.8" y="319" width="22" height="14" rx="4"/>
-<text class="dg-l" x="372.8" y="331">你做或你決定</text>
-</svg>
-<svg class="dg-narrow" viewBox="0 0 350 613" role="img" aria-labelledby="fig3n-t">
-<title id="fig3n-t">驗收分三級。0 級是照抄與單行修改，不派 verifier。1 級是批次修改、程式與腳本，跑測試並貼出輸出。2 級是論文正文、公開網站內容、規則檔與報告結論，派 fresh-context 的 verifier。</title>
-<defs><marker id="fig3n-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="dg-box" x="10" y="10" width="330" height="137" rx="10"/>
-<text class="dg-t" x="24" y="34">0 級　不派</text>
-<text class="dg-l" x="24" y="56">產出</text>
-<text class="dg-s" x="24" y="74">照抄使用者提供的內容、session_log、TODO、搬檔、</text>
-<text class="dg-s" x="24" y="92">單行修改</text>
-<text class="dg-l" x="24" y="115">怎麼驗</text>
-<text class="dg-s" x="24" y="133">不派 verifier，回報寫明理由</text>
-<path class="dg-line" d="M50,147 L50,171" marker-end="url(#fig3n-h)"/>
-<text class="dg-l" x="62" y="164" text-anchor="start">風險愈高</text>
-<rect class="dg-box" x="10" y="173" width="330" height="119" rx="10"/>
-<text class="dg-t" x="24" y="197">1 級　跑測試</text>
-<text class="dg-l" x="24" y="219">產出</text>
-<text class="dg-s" x="24" y="237">批次修改、數字加總、程式、腳本、hook</text>
-<text class="dg-l" x="24" y="260">怎麼驗</text>
-<text class="dg-s" x="24" y="278">跑腳本或測試，把輸出貼出來當證據</text>
-<path class="dg-line" d="M50,292 L50,316" marker-end="url(#fig3n-h)"/>
-<text class="dg-l" x="62" y="309" text-anchor="start">驗收愈獨立</text>
-<rect class="dg-key" x="10" y="318" width="330" height="155" rx="10"/>
-<text class="dg-t" x="24" y="342">2 級　派 verifier</text>
-<text class="dg-l" x="24" y="364">產出</text>
-<text class="dg-s" x="24" y="382">論文正文與文獻筆記、公開網站內容、規則檔、報告的</text>
-<text class="dg-s" x="24" y="400">結論與出處</text>
-<text class="dg-l" x="24" y="423">怎麼驗</text>
-<text class="dg-s" x="24" y="441">派 fresh-context 的 verifier，只給驗收條件與</text>
-<text class="dg-s" x="24" y="459">檔案。高風險判斷再加一路 opus 第二意見</text>
-<rect class="dg-note" x="10" y="487" width="330" height="56" rx="10"/>
-<text class="dg-s" x="24" y="511">拿不準在哪一級，往上一級算。verifier 不修檔這一</text>
-<text class="dg-s" x="24" y="529">點寫在它的指示裡，沒有技術上鎖住。</text>
-<rect class="dg-key" x="12" y="561" width="22" height="14" rx="4"/>
-<text class="dg-l" x="42" y="573">hook 自動做或自動擋</text>
-<rect class="dg-box" x="180.4" y="561" width="22" height="14" rx="4"/>
-<text class="dg-l" x="210.4" y="573">靠 Claude 照規則做</text>
-<rect class="dg-you" x="12" y="583" width="22" height="14" rx="4"/>
-<text class="dg-l" x="42" y="595">你做或你決定</text>
-</svg>
-<figcaption>驗收三級，拿不準就往上一級。分級背後的原則見 ai-agent-notes 的<a href="https://wayhong0928.github.io/ai-agent-notes/pages/harness.html">把 AI 代理的工作環境設計得可靠</a>。</figcaption>
+<figcaption>派 subagent 到驗收。載模板這一步有 hook 把關，其餘靠規則。subagent 與 hook 的用法見官方文件的 <a href="https://code.claude.com/docs/en/sub-agents">Subagents</a> 與 <a href="https://code.claude.com/docs/en/hooks">Hooks</a>，分級驗收背後的原則見 AI Agent 筆記的<a href="https://wayhong0928.github.io/ai-agent-notes/pages/harness.html">把 AI 代理的工作環境設計得可靠</a>，三級各包含哪些產出和完整規則見 <a href="https://github.com/wayhong0928/claude-workflow-template/blob/main/template/.claude/rules/dispatch-and-verify.md"><code>dispatch-and-verify.md</code></a>。</figcaption>
 </figure>
 
   <h3 id="m-relay">session_log 與 TODO 接力</h3>
@@ -654,63 +475,7 @@ header h1 { padding-right: 44px; }
 <figcaption>session_log 記做了什麼，TODO 記還沒做什麼。接力的原理見 ai-agent-notes 的<a href="https://wayhong0928.github.io/ai-agent-notes/pages/session-handoff.html">跨 session 接力</a>，每一筆的寫法見 <a href="https://github.com/wayhong0928/claude-workflow-template/blob/main/template/.claude/session-log-kit/README.md">session-log-kit 的 README</a>。</figcaption>
 </figure>
 
-  <h3>TODO 側欄（選用）</h3>
-<figure class="diagram">
-<svg class="dg-wide" viewBox="0 0 700 148" role="img" aria-labelledby="fig5w-t">
-<title id="fig5w-t">TODO 側欄的資料流，白話版。你寫的 TODO、session_log 的下一步和計畫檔由 todo_core.py 整理。開場清單是它當場印的，/todo 和側欄讀它寫的 todo_index.json。</title>
-<defs><marker id="fig5w-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="dg-box" x="10" y="10" width="200" height="96" rx="10"/>
-<text class="dg-t" x="24" y="34">你寫的檔</text>
-<text class="dg-s" x="24" y="56">TODO.md、session_log 的</text>
-<text class="dg-s" x="24" y="74">下一步、goal 計畫檔。</text>
-<rect class="dg-key" x="250" y="10" width="200" height="96" rx="10"/>
-<text class="dg-t" x="264" y="34">todo_core.py</text>
-<text class="dg-l" x="436" y="34" text-anchor="end">機制</text>
-<text class="dg-s" x="264" y="56">開場清單當場印出；</text>
-<text class="dg-s" x="264" y="74">/todo 與側欄讀它寫的</text>
-<text class="dg-s" x="264" y="92">todo_index.json。</text>
-<rect class="dg-box" x="490" y="10" width="200" height="96" rx="10"/>
-<text class="dg-t" x="504" y="34">你看到的</text>
-<text class="dg-s" x="504" y="56">開場清單、/todo、TODO 側欄、</text>
-<text class="dg-s" x="504" y="74">輸入框上方的下一步。</text>
-<path class="dg-line" d="M211,44 L249,44" marker-end="url(#fig5w-h)"/>
-<path class="dg-line" d="M451,44 L489,44" marker-end="url(#fig5w-h)"/>
-<rect class="dg-key" x="12" y="118" width="22" height="14" rx="4"/>
-<text class="dg-l" x="42" y="130">hook 自動做或自動擋</text>
-<rect class="dg-box" x="180.4" y="118" width="22" height="14" rx="4"/>
-<text class="dg-l" x="210.4" y="130">靠 Claude 照規則做</text>
-</svg>
-<svg class="dg-narrow" viewBox="0 0 350 300" role="img" aria-labelledby="fig5n-t">
-<title id="fig5n-t">TODO 側欄的資料流，白話版。你寫的 TODO、session_log 的下一步和計畫檔由 todo_core.py 整理。開場清單是它當場印的，/todo 和側欄讀它寫的 todo_index.json。</title>
-<defs><marker id="fig5n-h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="dg-box" x="10" y="10" width="330" height="60" rx="10"/>
-<text class="dg-t" x="24" y="34">你寫的檔</text>
-<text class="dg-s" x="24" y="56">TODO.md、session_log 的下一步、goal 計畫檔。</text>
-<path class="dg-line" d="M50,70 L50,92" marker-end="url(#fig5n-h)"/>
-<rect class="dg-key" x="10" y="94" width="330" height="78" rx="10"/>
-<text class="dg-t" x="24" y="118">todo_core.py</text>
-<text class="dg-l" x="326" y="118" text-anchor="end">機制</text>
-<text class="dg-s" x="24" y="140">開場清單當場印出；/todo 與側欄讀它寫的</text>
-<text class="dg-s" x="24" y="158">todo_index.json，它只寫這一個檔。</text>
-<path class="dg-line" d="M50,172 L50,194" marker-end="url(#fig5n-h)"/>
-<rect class="dg-box" x="10" y="196" width="330" height="60" rx="10"/>
-<text class="dg-t" x="24" y="220">你看到的</text>
-<text class="dg-s" x="24" y="242">開場清單、/todo、TODO 側欄、輸入框上方的下一步。</text>
-<rect class="dg-key" x="12" y="270" width="22" height="14" rx="4"/>
-<text class="dg-l" x="42" y="282">hook 自動做或自動擋</text>
-<rect class="dg-box" x="180.4" y="270" width="22" height="14" rx="4"/>
-<text class="dg-l" x="210.4" y="282">靠 Claude 照規則做</text>
-</svg>
-<figcaption>選用的 /todo plugin（todo@workflow-kit）把幾個專案的 TODO 集中起來看。到期日過了，開場清單只提醒，不移動也不修改任何檔。側欄怎麼做見 ai-agent-notes 的<a href="https://wayhong0928.github.io/ai-agent-notes/pages/mods.html">Mods</a>，設定與格式見 <a href="https://github.com/wayhong0928/claude-workflow-template/blob/main/todo/README.md">todo plugin 的 README</a>。</figcaption>
-</figure>
-  <p>側欄有四種版面，各回答一個問題：</p>
-  <ul>
-    <li><b>你要做的</b>：今天我要做什麼。預設第一頁。</li>
-    <li><b>各專案</b>：某個專案還剩什麼。適合三個以上專案、常在專案之間切換。</li>
-    <li><b>照期限</b>：哪些快到期。適合有課程作業、交件這類外部截止日。</li>
-    <li><b>goal 逐步</b>：goal 計畫走到哪一步。適合常用 <code>/goal</code> 跑長計畫。</li>
-  </ul>
-  <p>設定檔的 <code>views</code> 決定開哪幾頁，只有一兩個專案、主要靠 goal 推進的話，寫 <code>["mine", "goal"]</code> 就好。沒開「各專案」時，「你要做的」會把等外部與 Claude 的條目全展開，不會漏看。<code>/workflow-kit:setup</code> 會依你有幾個專案、用不用 goal 建議一組。併入 goal 計畫的條目只列在計畫底下，不在專案裡重複出現。</p>
+  <p>專案多的話，可以另外裝 TODO 側欄，把幾個專案的待辦集中起來看，見 <a href="https://github.com/wayhong0928/claude-workflow-template#todo-側欄選用">README 的 TODO 側欄</a>。</p>
 
   <h3>護欄</h3>
   <ul>
@@ -725,7 +490,7 @@ header h1 { padding-right: 44px; }
   <h2>已知限制</h2>
   <ul>
     <li>規則檔和 <code>dispatch-template</code> 是寫給 Claude 看的，它不一定每次都照做。會強制的只有 hook 那幾項。</li>
-    <li>hook 出錯時一律放行，不會卡住你，但壞掉時也不會有提示。改了 hook 請跑測試。</li>
+    <li>hook 出錯時一律放行，不會卡住你，但壞掉時也不會有提示。</li>
     <li>hook 用的 Python 指令名是照安裝當下的環境設的。同一個專案資料夾同時從 Windows 和 WSL 開，另一邊的 hook 會全部失敗，派工檢查也跟著失效。</li>
     <li>實機只在 Windows 原生跑過。WSL2（Ubuntu）跑過 hook 與安裝程式的測試，macOS 沒測過。</li>
     <li>只支援 Claude Code，Codex 不讀 <code>.claude/</code>。原始資料的鎖擋不到腳本自己開檔寫入。</li>

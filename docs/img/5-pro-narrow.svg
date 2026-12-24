@@ -45,7 +45,7 @@
 <path class="dg-line" d="M50,239 L50,259" marker-end="url(#5-pronn-h)"/>
 <rect class="dg-box" x="10" y="261" width="330" height="78" rx="10"/>
 <text class="dg-c" x="24" y="285">todo_index.json</text>
-<text class="dg-s" x="24" y="307">唯一會寫的檔。mod 只讀它，畫 /todo、TODO 側欄、</text>
+<text class="dg-s" x="24" y="307">預設只寫這檔。mod 只讀它，畫 /todo、TODO 側欄、</text>
 <text class="dg-s" x="24" y="325">輸入框上方的下一步。</text>
 <path class="dg-line" d="M50,339 L50,359" marker-end="url(#5-pronn-h)"/>
 <rect class="dg-key" x="10" y="361" width="330" height="60" rx="10"/>
